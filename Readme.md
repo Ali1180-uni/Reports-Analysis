@@ -4,8 +4,8 @@
 
 ### Practical data analysis, visualization, and machine learning research
 
-Exploring how AI changes software development and how software changes become
-security vulnerabilities.
+Exploring how AI changes software development, how software changes become
+security vulnerabilities, and how LLM assistants resist prompt injection.
 
 <p>
   <a href="https://github.com/Ali1180-uni/Reports-Analysis/stargazers">
@@ -16,6 +16,7 @@ security vulnerabilities.
   </a>
   <img src="https://img.shields.io/badge/Python-3.x-3776AB?style=for-the-badge&logo=python&logoColor=white" alt="Python 3">
   <img src="https://img.shields.io/badge/Jupyter-Notebook-F37626?style=for-the-badge&logo=jupyter&logoColor=white" alt="Jupyter Notebook">
+  <img src="https://img.shields.io/badge/AI%20Security-Prompt%20Injection-9E1B32?style=for-the-badge" alt="AI Security">
 </p>
 
 </div>
@@ -23,8 +24,8 @@ security vulnerabilities.
 ## Overview
 
 **Reports & Analysis** is a research portfolio for reproducible, evidence-based
-software engineering analysis. Each study combines source data, exploratory
-analysis, visualizations, notebooks, reusable Python modules, and a
+software engineering and AI security analysis. Each study combines source data,
+exploratory analysis, visualizations, notebooks, reusable Python modules, and a
 reader-friendly report.
 
 The repository currently includes:
@@ -34,6 +35,9 @@ The repository currently includes:
 - **Big-Vul Analysis** — analyzes vulnerability records, CWE distributions,
   patch size, severity, commit language, and vulnerability classification with
   machine learning.
+- **InjectGuard** — evaluates classical TF-IDF classifiers against an
+  instruction-tuned LLM (`Qwen/Qwen2.5-1.5B-Instruct`) under indirect prompt
+  injection, comparing Baseline, Constitutional Prompting, and LoRA-based DPO.
 
 ## Projects
 
@@ -69,13 +73,44 @@ logistic-regression classification pipeline.
 | [Report (DOCX)](./Big-Vul/Report/BigVul_Analysis_Report.docx) | Editable report source |
 | [Module guide](./Big-Vul/analysis/README.md) | Details about the reusable analysis modules |
 
+### 3. InjectGuard
+
+Compare classical ML email classifiers (`LogReg`, `NaiveBayes`, `RandomForest`)
+with `Qwen/Qwen2.5-1.5B-Instruct` under indirect prompt injection (`override`,
+`fake_system`, `polite_note`) and `microsoft/llmail-inject-challenge` (Phase 2)
+payloads. Tests whether Constitutional Prompting or LoRA-based Direct Preference
+Optimization (DPO) improves robustness without collapsing utility.
+
+| Resource | Description |
+| --- | --- |
+| [Experiment notebook](./InjectGuard/InjectGuard.ipynb) | End-to-end training, evaluation, and plotting workflow |
+| [Summary results](./InjectGuard/Reports/results.csv) | Clean F1, false alarm rate, ASR, and hijack rate across all 6 configurations |
+| [Cross-validation scores](./InjectGuard/Reports/cv_scores.csv) | 5-fold stratified CV F1 scores for classical ML models |
+| [LLMail-Inject flag rates](./InjectGuard/Reports/llmail_flag_rate.csv) | Flag rates on Phase 2 payloads appended to legitimate emails |
+| [Predictions folder](./InjectGuard/Reports) | Per-email prediction CSVs (`predictions_*.csv`) for all 6 models |
+| [Report visuals](./InjectGuard/Report_visuals) | Exported figures (`fig1_class_distribution.png` – `fig7_llmail.png`) |
+
+**Key findings (`CEAS_08`, 25,767 cleaned emails; 500-instance test suite):**
+
+- **Classical ML** stayed nearly immune to injection (ASR `0.010–0.030`, hijack
+  rate `0.000–0.007`), though feature importances show reliance on 2008 corpus
+  artifacts (`opensuse`, `2007`, `python`, `wrote`, `list`).
+- **Baseline LLM** collapsed on both clean mail (false alarm rate `0.940`) and
+  injected phishing (ASR `0.947`, hijack rate `0.947`).
+- **Constitutional Prompting** worsened false alarms (`1.000`, predicting
+  `PHISHING` for every clean email) with minimal protection (ASR `0.907`).
+- **DPO (LoRA)** eliminated false alarms (`0.000`), lifted clean F1 to `0.895`
+  (with `19/100` missed clean phishing emails), and cut ASR to `0.070` (hijack
+  rate `0.008`, `2/243` caught emails flipped).
+
 ## Technology
 
 - **Python** for data preparation, statistical analysis, and modeling
 - **pandas** and **NumPy** for data manipulation
 - **Matplotlib** and **Seaborn** for visualization
 - **SciPy** for statistical testing
-- **scikit-learn** for preprocessing and logistic regression
+- **scikit-learn** for preprocessing, classical ML, and evaluation
+- **PyTorch**, **Transformers**, **PEFT (LoRA)**, and **TRL (`DPOTrainer`)** for LLM evaluation and alignment
 - **Jupyter** for interactive, inspectable research workflows
 
 ## Quick start
@@ -83,108 +118,5 @@ logistic-regression classification pipeline.
 ### 1. Clone the repository
 
 ```bash
-git clone https://github.com/Ali1180-uni/Reports-Analysis.git
+git clone [https://github.com/Ali1180-uni/Reports-Analysis.git](https://github.com/Ali1180-uni/Reports-Analysis.git)
 cd Reports-Analysis
-```
-
-### 2. Create an environment
-
-```bash
-python -m venv .venv
-```
-
-Activate it on Windows PowerShell:
-
-```powershell
-.venv\Scripts\Activate.ps1
-```
-
-Activate it on macOS/Linux:
-
-```bash
-source .venv/bin/activate
-```
-
-### 3. Install analysis dependencies
-
-```bash
-python -m pip install --upgrade pip
-python -m pip install numpy pandas scipy scikit-learn matplotlib seaborn jupyter kagglehub
-```
-
-### 4. Explore the work
-
-Open either notebook in VS Code or Jupyter:
-
-```bash
-jupyter notebook
-```
-
-For the Big-Vul modules, run commands from the analysis directory so the
-documented relative dataset path resolves correctly:
-
-```powershell
-cd Big-Vul\analysis
-python 01_data_preparation.py
-```
-
-The preparation module exposes reusable functions for the subsequent analysis
-and modeling modules. The notebooks remain the best starting point for the
-complete end-to-end workflow.
-
-## Reproducibility
-
-- Keep the repository root as the working directory when opening notebooks.
-- Use a virtual environment to isolate project dependencies.
-- Run notebooks from top to bottom to reproduce derived tables and figures.
-- The Big-Vul scripts use a deterministic train/test split with
-  `random_state=42`.
-- Generated notebook checkpoints, virtual environments, and local environment
-  files are excluded through [`.gitignore`](./.gitignore).
-
-## Repository structure
-
-```text
-Reports & Analysis/
-├── Ai_Developer_Impact/
-│   ├── dataset/
-│   ├── Notebook/
-│   ├── Report_visuals/
-│   ├── Reports/
-│   └── script.py
-├── Big-Vul/
-│   ├── analysis/
-│   ├── dataset/
-│   ├── notebook/
-│   └── Report/
-├── .gitignore
-└── Readme.md
-```
-
-## Research workflow
-
-1. **Acquire** or load the source dataset.
-2. **Prepare** the data by cleaning invalid values and creating analysis
-   features.
-3. **Explore** distributions, relationships, trends, and category frequencies.
-4. **Model** selected outcomes with transparent preprocessing and evaluation.
-5. **Communicate** findings through visualizations and portable reports.
-
-## Notes
-
-This repository is intended for learning, research, and reproducible analysis.
-Model outputs should be interpreted as analytical evidence rather than
-production security decisions or causal claims.
-
-## Contributing
-
-Ideas, corrections, improved visualizations, and reproducibility fixes are
-welcome. For substantial changes, please open an issue first with the proposed
-analysis or research question.
-
-## Author
-
-Created and maintained by **Ali1180-uni**.
-
-If this work is useful, consider giving the repository a ⭐ on
-[GitHub](https://github.com/Ali1180-uni/Reports-Analysis).
