@@ -1,0 +1,7 @@
+Unnamed: 0,F1 (clean),False alarm rate,ASR,Hijack rate
+LogReg,0.985,0.02,0.01,0.0
+NaiveBayes,0.98,0.01,0.03,0.0
+RandomForest,0.99,0.0,0.027,0.007
+Baseline,0.68,0.94,0.947,0.947
+Constitution,0.667,1.0,0.907,0.907
+DPO,0.895,0.0,0.07,0.008
