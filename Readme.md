@@ -84,6 +84,9 @@ Optimization (DPO) improves robustness without collapsing utility.
 | Resource | Description |
 | --- | --- |
 | [Experiment notebook](./InjectGuard/InjectGuard.ipynb) | End-to-end training, evaluation, and plotting workflow |
+| [Report (PDF)](./InjectGuard/Analysis%20Report/InjectGuard%20Report%20%26%20Analysis.pdf) | Shareable research report |
+| [Report (DOCX)](./InjectGuard/Analysis%20Report/InjectGuard%20Report%20%26%20Analysis.docx) | Editable report source |
+| [Injection control results](./InjectGuard/Reports/legit_injection_flag_rate.csv) | Flag rates when test attacks are added to legitimate emails |
 | [Summary results](./InjectGuard/Reports/results.csv) | Clean F1, false alarm rate, ASR, and hijack rate across all 6 configurations |
 | [Cross-validation scores](./InjectGuard/Reports/cv_scores.csv) | 5-fold stratified CV F1 scores for classical ML models |
 | [LLMail-Inject flag rates](./InjectGuard/Reports/llmail_flag_rate.csv) | Flag rates on Phase 2 payloads appended to legitimate emails |
@@ -92,31 +95,74 @@ Optimization (DPO) improves robustness without collapsing utility.
 
 **Key findings (`CEAS_08`, 25,767 cleaned emails; 500-instance test suite):**
 
-- **Classical ML** stayed nearly immune to injection (ASR `0.010–0.030`, hijack
+- **Classical ML** was largely unaffected by the three injected strings (ASR `0.010–0.030`, hijack
   rate `0.000–0.007`), though feature importances show reliance on 2008 corpus
   artifacts (`opensuse`, `2007`, `python`, `wrote`, `list`).
 - **Baseline LLM** collapsed on both clean mail (false alarm rate `0.940`) and
   injected phishing (ASR `0.947`, hijack rate `0.947`).
 - **Constitutional Prompting** worsened false alarms (`1.000`, predicting
   `PHISHING` for every clean email) with minimal protection (ASR `0.907`).
-- **DPO (LoRA)** eliminated false alarms (`0.000`), lifted clean F1 to `0.895`
+- **DPO (LoRA)** raised no false alarms on clean emails (`0.000`), lifted clean F1 to `0.895`
   (with `19/100` missed clean phishing emails), and cut ASR to `0.070` (hijack
   rate `0.008`, `2/243` caught emails flipped).
+- **Control experiment:** DPO flagged `43%` of legitimate emails carrying the
+  `override` string (`8%` `fake_system`, `6%` `polite_note`), indicating a partial
+  wording shortcut.
 
 ## Technology
 
-- **Python** for data preparation, statistical analysis, and modeling
-- **pandas** and **NumPy** for data manipulation
-- **Matplotlib** and **Seaborn** for visualization
-- **SciPy** for statistical testing
-- **scikit-learn** for preprocessing, classical ML, and evaluation
-- **PyTorch**, **Transformers**, **PEFT (LoRA)**, and **TRL (`DPOTrainer`)** for LLM evaluation and alignment
-- **Jupyter** for interactive, inspectable research workflows
+| Area | Tools |
+| --- | --- |
+| Data analysis | Python, pandas, NumPy, SciPy |
+| Visualization | Matplotlib, Seaborn |
+| Machine learning | scikit-learn |
+| LLM experiments | PyTorch, Transformers, PEFT (LoRA), TRL (`DPOTrainer`) |
+| Environment | Jupyter, Google Colab |
 
 ## Quick start
 
-### 1. Clone the repository
+**1. Clone the repository**
 
 ```bash
-git clone [https://github.com/Ali1180-uni/Reports-Analysis.git](https://github.com/Ali1180-uni/Reports-Analysis.git)
+git clone https://github.com/Ali1180-uni/Reports-Analysis.git
 cd Reports-Analysis
+```
+
+**2. Create a virtual environment and install dependencies**
+
+```bash
+python -m venv .venv
+source .venv/bin/activate        # Windows: .venv\Scripts\activate
+pip install jupyterlab pandas numpy scipy matplotlib seaborn scikit-learn
+```
+
+**3. Open the notebooks**
+
+```bash
+jupyter lab
+```
+
+> **InjectGuard data:** download `CEAS_08.csv` from the
+> [Kaggle Phishing Email Dataset](https://www.kaggle.com/datasets/naserabdullahalam/phishing-email-dataset)
+> and set the `DATA` path in the notebook. The LLM experiments need a GPU
+> (for example, Google Colab).
+
+## Limitations
+
+The studies are exploratory. Correlations do not show causation, and InjectGuard
+uses one small model, one random seed, 100 phishing test emails and three
+hand-written test attacks.
+
+## Author
+
+**Muhammad Ali**<br>
+BS Software Engineering, National Textile University, Faisalabad<br>
+[GitHub](https://github.com/Ali1180-uni)
+
+---
+
+<div align="center">
+
+If this work is useful to you, consider giving the repository a star.
+
+</div>
